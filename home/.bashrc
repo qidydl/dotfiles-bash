@@ -104,30 +104,15 @@ if ! shopt -oq posix; then
 fi
 
 ### Set up prompt ###
-ARROW="▒"
-JOBS=" ✶"
-GREENBG="\[\e[30;42m\]"
-GREENFG="\[\e[32;43m\]"
-YELLOWBG="\[\e[30;43m\]"
-YELLOWFG="\[\e[33;44m\]"
-BLUEBG="\[\e[30;44m\]"
-WHITE="\[\e[97m\]"
-NORMAL="\[\e[0m\]"
-TITLEBAR=""
+eval "$(oh-my-posh init bash --config ~/.config/oh-my-posh/config.yaml)"
 
-# Only include titlebar for GUIs
-# Also, only use fancy colors in GUIs
-case "$TERM" in
-   xterm*|terminator)
-      TITLEBAR="\[\e]0;\u@\h:\w\007\]"
-      GREENBG="\[\e[30;48;5;70m\]"
-      GREENFG="\[\e[38;5;70;48;5;178m\]"
-      YELLOWBG="\[\e[30;48;5;178m\]"
-      YELLOWFG="\[\e[38;5;32;48;5;178m\]"
-      BLUEBG="\[\e[30;48;5;32m\]"
-esac
-
-export PS1="$TITLEBAR$GREENBG$ARROW \u$WHITE@$GREENBG\h\$([[ \$(jobs -l | wc -l) -gt 0 ]] && echo $JOBS) $GREENFG$ARROW$YELLOWBG \w $YELLOWFG$ARROW$BLUEBG \D{%Y-%m-%d %H:%M:%S} $ARROW$NORMAL\n\!$WHITE\\$ $NORMAL"
+# oh-my-posh can't read bash history numbers directly, so we need an ugly workaround
+# See: https://stackoverflow.com/a/79607534
+export _myhistcmd
+function set_poshcontext() {
+   _myhistcmd="$HISTCMD"
+}
+export -f set_poshcontext
 
 ### Load any custom-defined user settings ###
 if [ -f ~/.bashrc.local ]; then

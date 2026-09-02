@@ -15,12 +15,12 @@ blocks:
       - type: session
         style: powerline
         powerline_symbol: ▒
-        background: green
+        background: "#5FAF00"
         template: " <transparent>{{ if .SSHSession }}\ueba9 {{ end }}{{ .UserName }}</><white>@</><transparent>{{ .HostName }}</>{{ if gt .Jobs 0 }} <white>✶</>{{ end }} "
       - type: path
         style: powerline
         powerline_symbol: ▒
-        background: yellow
+        background: "#D7AF00"
         foreground: transparent
         options:
           style: agnoster_short
@@ -28,14 +28,14 @@ blocks:
       - type: time
         style: powerline
         powerline_symbol: ▒
-        background: cyan
+        background: "#0087D7"
         foreground: transparent
         options:
           time_format: "2006-01-02 15:04:05"
       - type: git
         style: powerline
         powerline_symbol: ▒
-        background: lightRed
+        background: "#E74856"
         foreground: transparent
         options:
           cherry_pick_icon: "\u2713 "
@@ -55,7 +55,7 @@ blocks:
     segments:
       - type: text
         style: plain
-        template: "{{ .PromptCount }}"
+        template: "{{ if .Env._myhistcmd }}{{ .Env._myhistcmd }}{{ else }}{{ .PromptCount }}{{ end }}"
       - type: text
         style: plain
         foreground: lightWhite

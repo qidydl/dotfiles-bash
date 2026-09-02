@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json
+version: 4
+final_space: true
+console_title_template: "{{ .UserName }}@{{ .HostName }}:{{ .PWD }}"
+blocks:
+  - type: prompt
+    alignment: left
+    newline: false
+    segments:
+      - type: os
+        style: powerline
+        powerline_symbol: ▒
+        background: "#26C6DA"
+        foreground: transparent
+      - type: session
+        style: powerline
+        powerline_symbol: ▒
+        background: green
+        template: " <transparent>{{ if .SSHSession }}\ueba9 {{ end }}{{ .UserName }}</><white>@</><transparent>{{ .HostName }}</>{{ if gt .Jobs 0 }} <white>✶</>{{ end }} "
+      - type: path
+        style: powerline
+        powerline_symbol: ▒
+        background: yellow
+        foreground: transparent
+        options:
+          style: agnoster_short
+          max_depth: 5
+      - type: time
+        style: powerline
+        powerline_symbol: ▒
+        background: cyan
+        foreground: transparent
+        options:
+          time_format: "2006-01-02 15:04:05"
+      - type: git
+        style: powerline
+        powerline_symbol: ▒
+        background: lightRed
+        foreground: transparent
+        options:
+          cherry_pick_icon: "\u2713 "
+          commit_icon: "\u25b7 "
+          fetch_status: true
+          merge_icon: "\u25f4 "
+          no_commits_icon: "[no commits]"
+          rebase_icon: "\u2c62 "
+          tag_icon: "\u25b6 "
+      - type: status
+        style: plain
+        foreground: red
+        template: " C:{{ if gt .Code 0 }}{{ .Code }}{{ end }} "
+  - type: prompt
+    alignment: left
+    newline: true
+    segments:
+      - type: text
+        style: plain
+        template: "{{ .PromptCount }}"
+      - type: text
+        style: plain
+        foreground: lightWhite
+        template: "{{ if .Root }}#{{ else }}${{ end }}"

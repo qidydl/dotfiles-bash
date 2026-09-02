@@ -1,8 +1,7 @@
 #
 # ~/.bash_profile: Local configuration file for bash
 #
-# This is a cross-computer file, so it includes things that may already be set
-# on certain machines.
+# This is a cross-computer file, so it includes things that may already be set on certain machines.
 #
 # Some things obtained from https://github.com/mrzool/bash-sensible
 
@@ -13,19 +12,6 @@ case $- in
 esac
 
 ### Script variables ###
-
-# uname is restricted on some systems; default to Linux if we can't use it
-if hash uname 2>/dev/null; then
-   OSNAME=`uname`
-else
-   OSNAME="Linux"
-fi
-
-### Set up paths (only needed for broken Solaris systems) ###
-if [ "$OSNAME" == "SunOS" ]; then
-   export PATH="/usr/local/gnu/bin:/opt/csw/bin:/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/jdk/bin:/usr/java/bin:/usr/local/X11/bin:/opt/SUNWspro/bin:/usr/openwin/bin:/usr/ccs/bin:/usr/ucb:/usr/local/kde-3.2/bin"
-   export LD_LIBRARY_PATH="/usr/local/gnu/lib:$LD_LIBRARY_PATH" # Fix python
-fi
 
 # set PATH so it includes user's private bin if it exists
 if [ -d "$HOME/bin" ] ; then
@@ -38,57 +24,10 @@ if [ -d "$HOME/.local/bin" ] ; then
 fi
 
 ### Set up aliases ###
-case "$OSNAME" in
-   "Linux" )
-   LSVER=`/bin/ls --version | head -n 1 | awk '{ print ($4<8.0?"0":"8") }'`
-   if [ "$LSVER" -eq "8" ]; then
-      alias ls="/bin/ls --color -shF --group-directories-first"
-      alias ll="/bin/ls --color -lhF --group-directories-first"
-   else
-      alias ls="/bin/ls --color -shF"
-      alias ll="/bin/ls --color -lhF"
-   fi
-   alias less="less -M"
-   VERBOSEPS="ps xawf -eo pid,user,time,nice,tty,cgroup,args"
-   ;;
-
-   "SunOS" )
-   alias ls="/usr/local/gnu/bin/ls --color -shF"
-   alias ll="/usr/local/gnu/bin/ls --color -lhF"
-   alias less="less -M"
-   VERBOSEPS="ps -ef"
-   ;;
-
-   "OSF1" )
-   alias ls="/usr/local/bin/cls --color -shF"
-   alias ll="/usr/local/bin/cls --color -lhF"
-   alias less="less -M"
-   VERBOSEPS="ps -Af"
-   ;;
-
-   "CYGWIN_NT-5.1" )
-   alias ls="/usr/bin/ls --color -shF"
-   alias ll="/usr/bin/ls --color -lhF"
-   alias less="less -M"
-   VERBOSEPS="ps -af f"
-   ;;
-
-   "CYGWIN_NT-6.1-WOW64" )
-   alias ls="/usr/bin/ls --color -shF"
-   alias ll="/usr/bin/ls --color -lhF"
-   alias less="less -M"
-   VERBOSEPS="ps -alW"
-   ;;
-esac
-
-# procps version 3 works differently than version 2
-ps --version 2> /dev/null | grep -q -e "procps version 3"
-if [ $? == 0 ]; then
-   alias pps="ps -Af f"
-else
-   alias pps=$VERBOSEPS
-fi
-
+alias ls="/bin/ls --color -shF --group-directories-first"
+alias ll="/bin/ls --color -lhF --group-directories-first"
+alias less="less -M"
+alias pps="ps xawf -eo pid,user,time,nice,tty,cgroup,args"
 alias zextract="tar zxvf"
 alias zcreate="tar zcvf"
 alias more="less"
@@ -98,44 +37,60 @@ alias stack="dirs -l"
 
 ### Set up environment ###
 export EDITOR="vim"
-export CVS_RSH="ssh"
 export HISTCONTROL="erasedups:ignoreboth" # don't put duplicate lines or lines starting with space in history
 export HISTIGNORE="&:[ ]*:l[sl]:[bf]g:exit:history:clear" # ignore repeated, space-started, and casual commands
-export HISTTIMEFORMAT="%F %T "
-export HISTSIZE="1000" # larger history size
-export HISTFILESIZE="4096" # larget history size
+export HISTTIMEFORMAT="%F %T " # use standard ISO 8601 timestamp
+export HISTSIZE="100000" # larger history size
+export HISTFILESIZE="409600" # larger history size
 export PROMPT_COMMAND="history -a" # record each line to history as it gets issues
 
+shopt -s cdable_vars # enable cd to an environment variable containing a path
 shopt -s cdspell # correct spelling errors in arguments to cd
 shopt -s checkhash # re-check PATH if command not found in command hash
 shopt -s checkwinsize # updated window size after every command
 shopt -s cmdhist # enable multiline historization as a single line
 shopt -s histappend # append to the history file, don't overwrite it
-if [ ${BASH_VERSINFO[0]} -ge 4 ]; then
+if ((BASH_VERSINFO[0] >= 4))
+then
    shopt -s dirspell # correct spelling errors during tab-completion
+   shopt -s globstar # recursive globbing (enables ** to recurse directories)
 fi
 
 bind "set completion-ignore-case on" # perform file completion case-insensitive
 bind "set completion-map-case on" # treat hyphens and underscores as equivalent
+bind "set mark-symlinked-directories on" # add trailing slash when autocompleting symlinks to directories
 bind "set show-all-if-ambiguous on" # display matches for ambiguous patterns on first tab press
+
+# Enable incremental history search with up/down arrows
+# See: https://codeinthehole.com/tips/the-most-important-command-line-tip-incremental-history-searching-with-inputrc/
+bind '"\e[A": history-search-backward'
+bind '"\e[B": history-search-forward'
+bind '"\e[C": forward-char'
+bind '"\e[D": backward-char'
 
 # Set the default permissions for new files
 umask 022
 
 # Set the LS_COLORS environment variable
-if `which dircolors > /dev/null 2>&1`; then
-   eval "`dircolors -b`"
+if command -v dircolors >/dev/null 2>&1
+then
+   eval "$(dircolors -b)"
 fi
 
 # Don't allow messages from other users
-if `which mesg > /dev/null 2>&1`; then
-   if [ -t 0 ]; then # verify stdin is a tty to avoid error messages via ssh
+if command -v mesg >/dev/null 2>&1
+then
+   if [ -t 0 ] # verify stdin is a tty to avoid error messages via ssh
+   then
       mesg n
    fi
 fi
 
 # make less more friendly for non-text input files, see lesspipe(1)
-[ -x /usr/bin/lesspipe ] && eval "$(SHELL=/bin/sh lesspipe)"
+if command -v lesspipe >/dev/null 2>&1
+then
+   eval "$(lesspipe)"
+fi
 
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
@@ -160,8 +115,8 @@ WHITE="\[\e[97m\]"
 NORMAL="\[\e[0m\]"
 TITLEBAR=""
 
-### Only include titlebar for GUIs ###
-### Also, only use fancy colors in GUIs ###
+# Only include titlebar for GUIs
+# Also, only use fancy colors in GUIs
 case "$TERM" in
    xterm*|terminator)
       TITLEBAR="\[\e]0;\u@\h:\w\007\]"
@@ -172,12 +127,7 @@ case "$TERM" in
       BLUEBG="\[\e[30;48;5;32m\]"
 esac
 
-### Select the right date display method to use ###
-if [ ${BASH_VERSINFO[0]} -lt 3 ]; then
-   export PS1="$TITLEBAR$GREENBG$ARROW \u$WHITE@$GREENBG\h $GREENFG$ARROW$YELLOWBG \w $YELLOWFG$ARROW$BLUEBG \$(date +\"%Y-%m-%d %H:%M:%S\") $ARROW$NORMAL\n\!$WHITE\\$ $NORMAL"
-else
-   export PS1="$TITLEBAR$GREENBG$ARROW \u$WHITE@$GREENBG\h\$([[ \$(jobs -l | wc -l) -gt 0 ]] && echo $JOBS) $GREENFG$ARROW$YELLOWBG \w $YELLOWFG$ARROW$BLUEBG \D{%Y-%m-%d %H:%M:%S} $ARROW$NORMAL\n\!$WHITE\\$ $NORMAL"
-fi
+export PS1="$TITLEBAR$GREENBG$ARROW \u$WHITE@$GREENBG\h\$([[ \$(jobs -l | wc -l) -gt 0 ]] && echo $JOBS) $GREENFG$ARROW$YELLOWBG \w $YELLOWFG$ARROW$BLUEBG \D{%Y-%m-%d %H:%M:%S} $ARROW$NORMAL\n\!$WHITE\\$ $NORMAL"
 
 ### Load any custom-defined user settings ###
 if [ -f ~/.bashrc.local ]; then
